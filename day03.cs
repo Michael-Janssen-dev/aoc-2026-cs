@@ -168,9 +168,9 @@ long Part2(string[] lines) {
             if (dy == 0 && dx == 0) {
                 continue;
             }
-            for (int y = 0; y < lines.Length; y++)
+            for (int y = 0; (y + dy + dx) < lines.Length; y++)
             {
-                for (int x = 0; x < lines[0].Length; x++)
+                for (int x = 0; (x + dx) < lines[0].Length; x++)
                 {
                     try {
                         if (lines[y][x] == '.')
