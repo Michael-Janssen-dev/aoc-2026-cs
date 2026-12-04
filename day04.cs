@@ -42,26 +42,17 @@ Console.WriteLine($"Part 2: {p2}  ({sw.Elapsed.TotalMilliseconds:F2} ms)");
 
 int BarcodeLength(string line)
 {
+    var pattern = new char[line.Length];
 outer: for (int n = 1; n < line.Length; n++)
     {
-        char[] pattern = new char[n];
-        Array.Fill(pattern, '?');
-        for (int i = 0; i < line.Length; i += 1)
+        Array.Fill(pattern, '?', 0, n);
+        for (int i = 0, j = 0; i < line.Length; i++, j = j + 1 == n ? 0 : j + 1)
         {
-            if (line[i] == pattern[i % n])
-            {
-                continue;
-            }
-            if (pattern[i % n] == '?')
-            {
-                pattern[i % n] = line[i];
-                continue;
-            }
-            if (line[i] == '?')
-            {
-                continue;
-            }
-            continue outer;
+            char c = line[i];
+            if (c == '?') continue;
+            ref char p = ref pattern[j];
+            if (p == '?') p = c;
+            else if (p != c) continue outer;
         }
         return n;
     }
