@@ -1,4 +1,5 @@
 using System.Text;
+using System.Diagnostics;
 
 var example = """
 rgbrgbrgbr
@@ -31,45 +32,36 @@ Check("Part 2 example", Part2(Lines(exampleTwo)), 16);
 
 var lines = File.ReadAllLines("inputs/04.txt");
 
-Console.WriteLine($"Part 1: {Part1(lines)}");
-Console.WriteLine($"Part 2: {Part2(lines)}");
+var sw = Stopwatch.StartNew();
+var p1 = Part1(lines);
+Console.WriteLine($"Part 1: {p1}  ({sw.Elapsed.TotalMilliseconds:F2} ms)");
 
-bool isValid(string code, string pattern, out string newPattern)
-{
-    var newPatternBuilder = new StringBuilder(pattern);
-    for (int i = 0; i < code.Length; i++)
-    {
-        if (code[i] == pattern[i])
-        {
-            continue;
-        }
-        if (pattern[i] == '?')
-        {
-            newPatternBuilder[i] = code[i];
-            continue;
-        }
-        if (code[i] == '?')
-        {
-            continue;
-        }
-        newPattern = "";
-        return false;
-    }
-    newPattern = newPatternBuilder.ToString();
-    return true;
-}
+sw.Restart();
+var p2 = Part2(lines);
+Console.WriteLine($"Part 2: {p2}  ({sw.Elapsed.TotalMilliseconds:F2} ms)");
 
 int BarcodeLength(string line)
 {
 outer: for (int n = 1; n < line.Length; n++)
     {
-        var pattern = new string('?', n);
-        for (int i = 0; i < line.Length; i += n)
+        char[] pattern = new char[n];
+        Array.Fill(pattern, '?');
+        for (int i = 0; i < line.Length; i += 1)
         {
-            if (!isValid(line[i..Math.Min(i + n, line.Length)], pattern, out pattern))
+            if (line[i] == pattern[i % n])
             {
-                continue outer;
+                continue;
             }
+            if (pattern[i % n] == '?')
+            {
+                pattern[i % n] = line[i];
+                continue;
+            }
+            if (line[i] == '?')
+            {
+                continue;
+            }
+            continue outer;
         }
         return n;
     }
